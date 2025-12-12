@@ -1,14 +1,10 @@
 
 
 body {
-    /* 1. Ensure the content is always vertically centered on the page */
     min-height: 100vh;
     display: flex;
     align-items: center; 
     padding: 20px 0;
-    
-    /* 2. Remove all custom background image/overlay code */
-    background-image: none;
     background-color: #212529 !important; /* Explicitly set the Bootstrap dark color */
     color: white; 
 }
