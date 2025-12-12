@@ -1,5 +1,4 @@
-// --- Core Storage ---
-let storedValues = [
+const initialRoster = [
     "Stone Cold Steve Austin", 
     "The Rock", 
     "Roman Reigns", 
@@ -8,23 +7,31 @@ let storedValues = [
     "Seth Rollins"
 ];
 
-// This variable lives outside the functions, so its value is saved between clicks.
-// It tracks the current entry number (starts at 1).
-let entryCounter = 1;
+// 1. Load the roster from local storage.
+let storedValues = loadRoster();
+
+// 2. If storage is empty (first-time load), pre-fill the list with the initial roster.
+if (storedValues.length === 0) {
+    storedValues = [...initialRoster]; // Copy initial roster
+    saveRoster(storedValues);         // Save it immediately so it appears in storage
+}
+
+// Global Counter Variable
+// We use the current number of drawn wrestlers (if any) to set the starting counter.
+let entryCounter = initialRoster.length - storedValues.length + 1;
 
 
-// We use document.getElementById() to find things by their unique ID name from the HTML.
+// --- DOM Elements ---
 let userInput = document.getElementById('userInput');         
 let saveButton = document.getElementById('saveButton');       
 let randomButton = document.getElementById('randomButton');   
 let displayResult = document.getElementById('displayResult'); 
 let valueCount = document.getElementById('valueCount');      
+let resetButton = document.getElementById('resetButton'); // Added for completeness
 
 
 // --- 2. THE COUNTING FUNCTION ---
 function updateCountDisplay() {
-    // We change the text of the 'valueCount' element.
-    // The .length property tells us how many items are in the 'storedValues' list.
     valueCount.textContent = `Current Roster Size: ${storedValues.length} Superstars`;
 }
 
@@ -34,24 +41,19 @@ function saveInputValue() {
     let inputValue = userInput.value.trim();
 
     if (inputValue !== '') { 
-        
-        // This is how we add the new name to the end of our main list.
         storedValues.push(inputValue); 
+        
+        // *** PERSISTENCE: Save to Local Storage ***
+        saveRoster(storedValues);
         
-        // Clear the input box so the user can type the next name.
         userInput.value = '';
-
-        // Run our counting function to update the screen right away.
         updateCountDisplay();
     }
 }
 
 
 // --- 4. STARTING THE ACTION (EVENT LISTENERS) ---
-saveButton.addEventListener('click', function() {
-    saveInputValue();
-});
-
+saveButton.addEventListener('click', saveInputValue);
 
 userInput.addEventListener('keyup', function(event) {
     if (event.key === 'Enter') {
@@ -61,51 +63,53 @@ userInput.addEventListener('keyup', function(event) {
 });
 
 
-// Rule C: When the "HIT THE GONG!" button is clicked. (The Random Picker)
+// Rule C: The Random Picker (Elimination, Sequential Count, and Saving)
 randomButton.addEventListener('click', function() {
     
-    // Safety check: Are there any wrestlers to pick?
     if (storedValues.length === 0) {
-        displayResult.textContent = "WE HAVE A WINNER! NO MORE COMPETITORS REMAIN!";
-        return; // Stop the function here.
+        displayResult.textContent = "WE HAVE A WINNER! NO MORE COMPETITORS REMAIN! CLICK RESET RUMBLE TO START AGAIN!";
+        return;
     }
 
-    // Step 1: Get the total number of wrestlers in the list.
-    let listLength = storedValues.length;
-
-    // Step 2: Calculate a random index number.
-    let randomIndex = Math.floor(Math.random() * listLength);
-    
-    // Step 3: Use the random index to pull the name out of the list.
-    let randomValue = storedValues[randomIndex];
+    let listLength = storedValues.length;
+    let randomIndex = Math.floor(Math.random() * listLength);
+    let randomValue = storedValues[randomIndex];
     
-    // --- NEW ELIMINATION LOGIC ---
-    // The .splice() method removes the wrestler we just picked.
-    // .splice(starting position, how many items to remove)
+    // ELIMINATION: Remove the drawn wrestler
     storedValues.splice(randomIndex, 1);
     
-
-    // --- SEQUENTIAL COUNTER LOGIC ---
-    // The entry number is taken from our global counter.
-    let entryNumber = entryCounter;
-    
-    // We then increase the counter by 1, ready for the next button click.
-    entryCounter = entryCounter + 1;
+    // *** PERSISTENCE: Save the new (shorter) list to Local Storage ***
+    saveRoster(storedValues);
     
-    // Update the counter on the screen to show one fewer wrestler.
+    // SEQUENTIAL COUNTER
+    let entryNumber = entryCounter;
+    entryCounter = entryCounter + 1;
+    
     updateCountDisplay();
 
-    
-    // We update the results box with the entry number and the wrestler name.
-    displayResult.innerHTML = `
-        <span class="text-danger">#${entryNumber} ENTRY:</span> 
-        <br> ${randomValue.toUpperCase()}!
-    `;
+    displayResult.innerHTML = `
+        <span class="text-danger">#${entryNumber} ENTRY:</span> 
+        <br> ${randomValue.toUpperCase()}!
+    `;
 
-    // You can see this message in the browser's console (Developer Tools).
-    console.log(`Entry #${entryNumber} is: ${randomValue} -- ELIMINATED FROM THE POOL!`);
+    console.log(`Entry #${entryNumber} is: ${randomValue} -- ELIMINATED FROM THE POOL!`);
 });
 
 
-// Run the counting function once when the page first loads to show the starting 6 wrestlers.
+// Reset Function (Optional, but useful for testing persistence)
+function resetRoster() {
+    storedValues = [...initialRoster];
+    entryCounter = 1;
+    saveRoster(storedValues); // Must save the reset list!
+    updateCountDisplay();
+    displayResult.textContent = "WHO IS DRAWING NUMBER ONE?!";
+    console.log("Roster Reset. Ready for a new Royal Rumble!");
+}
+
+if (resetButton) { // Only add listener if the reset button exists in the HTML
+    resetButton.addEventListener('click', resetRoster);
+}
+
+
+// Run the counting function once when the page first loads.
 updateCountDisplay();
