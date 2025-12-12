@@ -1,0 +1,59 @@
+/* Custom Styles for WWE Royal Rumble Theme */
+
+body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center; 
+    padding: 30px 0;
+    font-family: Arial, sans-serif;
+    background-image: url('/assets/Gemini_Generated_Image_b3v78ob3v78ob3v7.png'); /* Replace with your actual file name if different */
+    background-size: cover;          /* Ensures the image covers the entire viewport */
+    background-position: center;     /* Centers the image */
+    background-attachment: fixed;    /* Keeps the image still when scrolling (optional, but looks good) */
+    
+    /* --- NEW: Overlay to make text readable over the image --- */
+    background-color: rgba(0, 0, 0, 0.6); /* Adds a 60% transparent black overlay */
+    background-blend-mode: overlay;       /* Blends the color overlay with the image */
+    color: white; /* Ensure text remains white */
+}
+
+.container {
+    max-width: 900px;
+    z-index: 10; /* Ensures the content container sits on top of the background */
+}
+
+/* Customize the Card backgrounds to use a solid, semi-transparent color */
+.card {
+    background-color: rgba(33, 37, 41, 0.85) !important; /* Semi-transparent dark card background */
+    border: 1px solid rgba(255, 0, 0, 0.5); /* A subtle red border */
+}
+.card-body {
+    background-color: transparent !important; /* Ensures the card body uses the parent's background */
+}
+
+/* Style for the random display area */
+#displayResult {
+    font-family: 'Roboto Slab', serif; 
+    font-weight: 700;
+    min-height: 100px; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-shadow: 2px 2px #ff0000; 
+    animation: pulse 1s infinite alternate;
+    
+    /* Ensure the result box stands out clearly */
+    background-color: #ffc107 !important; /* Warning/Yellow color from Bootstrap */
+    color: black !important;
+}
+
+/* Keyframe animation for the result display */
+@keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.02); }
+}
+
+/* Ensure secondary text is visible against the dark background */
+.text-white-50 {
+    color: rgba(255, 255, 255, 0.7) !important;
+}
